@@ -1,6 +1,6 @@
 # doc2md · 文档转 Markdown Web 应用
 
-基于 [MinerU](https://github.com/opendatalab/MinerU) 的高精度文档解析服务，支持 PDF、DOCX、图片等多种格式转 Markdown。
+高精度文档解析服务，支持 PDF、DOCX、图片等多种格式转 Markdown。
 
 ## 项目结构
 
@@ -25,15 +25,7 @@ doc2md/
 
 ## 本地开发启动
 
-### 第一步：安装 MinerU
-
-```bash
-pip install mineru
-```
-
-> MinerU 首次运行会自动下载模型（约 1-2 GB），需要网络连接。
-
-### 第二步：启动后端
+### 第一步：启动后端
 
 ```bash
 cd backend
@@ -43,7 +35,7 @@ uvicorn main:app --reload --port 8000
 
 后端启动后访问 `http://localhost:8000/docs` 可查看 API 文档。
 
-### 第三步：启动前端
+### 第二步：启动前端
 
 ```bash
 cd frontend
@@ -101,9 +93,9 @@ curl http://localhost:8000/api/task/abc-123
 
 ---
 
-## MinerU Backend 选择
+## 解析引擎选择
 
-在 `main.py` 的 `convert_with_mineru` 函数中可以切换解析引擎：
+在 `main.py` 的 `convert_document_core` 函数中可以切换解析引擎：
 
 | backend      | 适用场景                              | 资源需求          |
 |--------------|---------------------------------------|-------------------|
@@ -120,7 +112,7 @@ curl http://localhost:8000/api/task/abc-123
 ```python
 from llama_index.core import SimpleDirectoryReader, VectorStoreIndex
 
-# 读取 MinerU 输出的 Markdown
+# 读取转换输出的 Markdown
 docs = SimpleDirectoryReader("outputs/").load_data()
 index = VectorStoreIndex.from_documents(docs)
 

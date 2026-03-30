@@ -1,6 +1,6 @@
 """
 doc2md - 文档转 Markdown Web 服务
-基于 MinerU 实现 PDF/DOCX/图片等格式的高质量解析
+支持 PDF/DOCX/图片等格式的高质量解析
 """
 import os
 import uuid
@@ -54,10 +54,9 @@ class TaskStatus(BaseModel):
     images: list[str] = []
 
 
-def convert_with_mineru(input_path: Path, output_dir: Path, file_type: str) -> str:
+def convert_document_core(input_path: Path, output_dir: Path, file_type: str) -> str:
     """
-    调用 MinerU 进行文档解析，返回 Markdown 文本。
-    MinerU 文档: https://github.com/opendatalab/MinerU
+    调用解析引擎进行文档解析，返回 Markdown 文本。
     """
     from mineru.api import convert_file
 
@@ -69,7 +68,7 @@ def convert_with_mineru(input_path: Path, output_dir: Path, file_type: str) -> s
         enable_ocr=True,      # 自动识别扫描版/图片PDF
     )
 
-    # MinerU 输出 markdown 文件路径
+    # 输出 markdown 文件路径
     md_file = output_dir / f"{input_path.stem}.md"
     if md_file.exists():
         return md_file.read_text(encoding="utf-8")
@@ -80,7 +79,7 @@ def convert_with_mineru(input_path: Path, output_dir: Path, file_type: str) -> s
 
 def convert_docx_fallback(input_path: Path) -> str:
     """
-    DOCX 备用解析（不依赖 MinerU GPU）
+    DOCX 备用解析（轻量方案）
     使用 python-docx + mammoth 作为轻量替代
     """
     import mammoth
@@ -113,10 +112,10 @@ async def process_document(task_id: str, input_path: Path, file_type: str):
         # 在线程池中运行 CPU 密集型解析任务，避免阻塞事件循环
         markdown = await loop.run_in_executor(
             None,
-            lambda: convert_with_mineru(input_path, output_dir, file_type)
+            lambda: convert_document_core(input_path, output_dir, file_type)
         )
 
-        # 收集 MinerU 提取出的图片列表
+        # 收集提取出的图片列表
         images = [f.name for f in output_dir.glob("*.png")]
 
         tasks[task_id].update({
@@ -126,7 +125,7 @@ async def process_document(task_id: str, input_path: Path, file_type: str):
         })
 
     except ImportError:
-        # MinerU 未安装时的降级处理
+        # 解析库未安装时的降级处理
         try:
             if file_type == "docx":
                 markdown = await loop.run_in_executor(
@@ -137,7 +136,7 @@ async def process_document(task_id: str, input_path: Path, file_type: str):
                     None, lambda: convert_image_fallback(input_path)
                 )
             else:
-                raise RuntimeError("请先安装 MinerU: pip install mineru")
+                raise RuntimeError("不支持的文件类型，请安装对应解析依赖")
 
             tasks[task_id].update({"status": "done", "markdown": markdown})
 

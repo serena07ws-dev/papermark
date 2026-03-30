@@ -3,10 +3,10 @@ fastapi>=0.111.0
 uvicorn[standard]>=0.29.0
 python-multipart>=0.0.9
 
-# MinerU 文档解析（核心依赖）
+# 文档解析（核心依赖）
 mineru>=2.0.0
 
-# DOCX 降级方案（MinerU 不可用时）
+# DOCX 降级方案
 mammoth>=1.6.0
 python-docx>=1.1.0
 

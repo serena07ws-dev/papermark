@@ -196,7 +196,7 @@ export default function App() {
           <span className="logo-icon">⚡</span>
           <span className="logo-text">doc2md</span>
         </div>
-        <p className="topbar-sub">高精度文档转 Markdown · 基于 MinerU</p>
+        <p className="topbar-sub">高精度文档转 Markdown</p>
       </header>
 
       <div className="layout">
