@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  # ── 后端 API 服务 ──────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: doc2md-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/uploads:/app/uploads    # 上传文件持久化
+      - ./data/outputs:/app/outputs    # 解析结果持久化
+    environment:
+      - WORKERS=2                      # uvicorn worker 数量
+    restart: unless-stopped
+    # 如有 GPU，取消下面注释
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # ── 前端静态服务 ───────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE: http://localhost:8000   # 修改为你的后端地址
+    container_name: doc2md-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
